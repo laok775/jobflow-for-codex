@@ -12,6 +12,12 @@ def main() -> None:
     parser.add_argument("--date", default=date.today().isoformat(), help="Target date YYYY-MM-DD.")
     parser.add_argument("--boss", type=int, default=5, help="Required BOSS contacted count.")
     parser.add_argument("--liepin", type=int, default=5, help="Required Liepin contacted count.")
+    parser.add_argument(
+        "--zhaopin",
+        type=int,
+        default=0,
+        help="Required Zhaopin contacted/application count. Defaults to 0 for backward compatibility.",
+    )
     args = parser.parse_args()
 
     rows, errors = read_jsonl(resolve_ledger(args))
@@ -23,14 +29,16 @@ def main() -> None:
     counts = platform_counts(contacted)
     boss_count = counts.get("BOSS", 0)
     liepin_count = counts.get("Liepin", 0)
+    zhaopin_count = counts.get("Zhaopin", 0)
     result = {
-        "ok": boss_count >= args.boss and liepin_count >= args.liepin,
+        "ok": boss_count >= args.boss and liepin_count >= args.liepin and zhaopin_count >= args.zhaopin,
         "date": args.date,
-        "targets": {"BOSS": args.boss, "Liepin": args.liepin},
-        "actual": {"BOSS": boss_count, "Liepin": liepin_count},
+        "targets": {"BOSS": args.boss, "Liepin": args.liepin, "Zhaopin": args.zhaopin},
+        "actual": {"BOSS": boss_count, "Liepin": liepin_count, "Zhaopin": zhaopin_count},
         "shortfall": {
             "BOSS": max(0, args.boss - boss_count),
             "Liepin": max(0, args.liepin - liepin_count),
+            "Zhaopin": max(0, args.zhaopin - zhaopin_count),
         },
     }
     write_json(result)

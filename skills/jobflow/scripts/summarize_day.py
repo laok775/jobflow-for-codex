@@ -52,6 +52,7 @@ def main() -> None:
     print("## Summary\n")
     print(f"- BOSS contacted: {counts.get('BOSS', 0)}")
     print(f"- Liepin contacted: {counts.get('Liepin', 0)}")
+    print(f"- Zhaopin contacted/applications: {counts.get('Zhaopin', 0)}")
     print(f"- Total contacted: {len(contacted)}")
     print(f"- Status updates: {len(todays) - len(contacted)}")
     print(f"- Resumes sent: {status_counts.get('resume_sent', 0)}")

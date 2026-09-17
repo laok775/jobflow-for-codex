@@ -4,7 +4,7 @@
 
 ## Required fields
 
-- `platform`: canonical platform name such as `BOSS` or `Liepin`.
+- `platform`: canonical platform name such as `BOSS`, `Liepin`, or `Zhaopin`.
 - `status`: canonical workflow status.
 
 The migration tool also adds:
@@ -23,12 +23,17 @@ The migration keeps unknown fields and preserves changed legacy values in `legac
 
 - `BOSS直聘` -> `BOSS`
 - `猎聘` -> `Liepin`
+- `智联招聘` / `智联` -> `Zhaopin`
 - `已打招呼` -> `contacted`
 - `已发简历` -> `resume_sent`
 - `不合适` -> `not_suitable`
 - `需用户处理` -> `needs_user_action`
 
 Unknown statuses and platforms become warnings. They are not silently deleted or rewritten.
+
+For Zhaopin's initial job-application flow, use `status: "resume_sent"` with
+`status_stage: "initial_application"` only after the page visibly confirms that
+the application or resume submission succeeded.
 
 ## Migration and updates
 

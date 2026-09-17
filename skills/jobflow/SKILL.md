@@ -25,6 +25,7 @@ Load only the references needed for the current task:
 
 - BOSS Direct browser workflow: `references/platform-boss.md`
 - Liepin browser workflow: `references/platform-liepin.md`
+- Zhaopin browser workflow: `references/platform-zhaopin.md`
 - Recruiter message handling: `references/message-rules.md`
 - Screening rules design: `references/screening-rules-guide.md`
 - Ledger schema and migration: `templates/schema-v0.2.md`
@@ -48,7 +49,7 @@ Use scripts from `scripts/` for deterministic local work:
 python skills/jobflow/scripts/init_jobflow.py --workspace <workspace>
 python skills/jobflow/scripts/validate_ledger.py --ledger <workspace>/data/job_search/applications.jsonl
 python skills/jobflow/scripts/summarize_day.py --ledger <workspace>/data/job_search/applications.jsonl --date YYYY-MM-DD
-python skills/jobflow/scripts/check_targets.py --ledger <workspace>/data/job_search/applications.jsonl --date YYYY-MM-DD --boss 5 --liepin 5
+python skills/jobflow/scripts/check_targets.py --ledger <workspace>/data/job_search/applications.jsonl --date YYYY-MM-DD --boss 5 --liepin 5 --zhaopin 5
 python skills/jobflow/scripts/build_automation_prompt.py --workspace <workspace>
 python skills/jobflow/scripts/migrate_ledger.py --ledger <workspace>/data/job_search/applications.jsonl --output <workspace>/data/job_search/applications.v0.2.jsonl
 python skills/jobflow/scripts/upsert_ledger.py --ledger <workspace>/data/job_search/applications.jsonl --record-file <private-record.json>

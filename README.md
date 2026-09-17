@@ -4,7 +4,7 @@
 
 一套面向 Codex 的本地求职工作流：筛选岗位、跟进消息、维护台账、生成日报。
 
-当前版本：`0.2.0`。v0.2 增加了台账迁移、平台/状态别名规范化、稳定岗位 ID、原子更新、严格校验和空台账初始化。
+当前版本：`0.3.0`。v0.3 增加了智联招聘工作流、平台别名、目标统计、日报与示例配置支持。
 
 [简体中文](README.md) | [English](README.en.md)
 
@@ -19,7 +19,7 @@
 
 求职流 JobFlow for Codex 是一套给 Codex 使用的本地求职工作流。它把“找岗位、按规则筛选、打招呼、看消息、发简历、记录进度、生成日报”整理成可复用的流程、模板和脚本。
 
-它适合正在主动找工作的用户，尤其适合希望用 Codex 辅助处理 BOSS 直聘、猎聘这类招聘网站的人。它不是自动投递外挂，也不会绕过验证码、登录、平台风控或安全限制。
+它适合正在主动找工作的用户，尤其适合希望用 Codex 辅助处理 BOSS 直聘、猎聘、智联招聘这类招聘网站的人。它不是自动投递外挂，也不会绕过验证码、登录、平台风控或安全限制。
 
 ## 你可以用它做什么
 
@@ -41,6 +41,14 @@
 - 目标统计会识别已发简历、已面试等后续状态，不再只统计 `contacted`。
 - 校验器区分错误和警告，并支持 `--strict` 严格模式。
 - GitHub Actions 在 Python 3.10、3.11、3.12 上运行本地测试。
+
+## v0.3 主要变化
+
+- 新增智联招聘浏览器工作流，区分沟通型平台与投递型平台。
+- 统一 `智联招聘`、`智联`、`Zhaopin` 平台别名。
+- 智联首次投递在确认成功后记录为 `resume_sent`，并使用 `status_stage: initial_application`。
+- 目标检查、日报、初始化配置、示例台账和严格校验支持智联招聘。
+- `--zhaopin` 默认值为 `0`，避免升级后改变旧命令的结果；需要智联目标时显式传入。
 
 ## 适用场景
 
@@ -110,7 +118,7 @@ python skills/jobflow/scripts/summarize_day.py --workspace /path/to/your/workspa
 检查当天投递目标是否达成：
 
 ```bash
-python skills/jobflow/scripts/check_targets.py --workspace /path/to/your/workspace --date 2026-01-01 --boss 5 --liepin 5
+python skills/jobflow/scripts/check_targets.py --workspace /path/to/your/workspace --date 2026-01-01 --boss 5 --liepin 5 --zhaopin 5
 ```
 
 生成定时自动化 prompt：
@@ -212,7 +220,7 @@ skills/
 核心内容：
 
 - `SKILL.md`：告诉 Codex 如何执行求职流。
-- `references/`：BOSS 直聘、猎聘、消息处理、筛选规则说明。
+- `references/`：BOSS 直聘、猎聘、智联招聘、消息处理、筛选规则说明。
 - `templates/`：用户配置、筛选规则、台账、日报、自动化 prompt 模板。
 - `scripts/`：初始化、校验台账、生成日报、检查目标、生成自动化 prompt。
 - `templates/schema-v0.2.md`：台账字段、别名和迁移说明。
@@ -222,6 +230,7 @@ skills/
 
 - BOSS 直聘
 - 猎聘
+- 智联招聘
 
 其他平台可以后续通过新增 reference 和流程规则支持。
 
@@ -238,7 +247,7 @@ skills/
 
 - 感谢 OpenAI Codex 提供本地智能体工作流能力。
 - 感谢 [Linux.do](https://linux.do/) 社区提供交流、反馈与支持。
-- 感谢 BOSS 直聘、猎聘等招聘平台提供职位搜索和招聘沟通服务。
+- 感谢 BOSS 直聘、猎聘、智联招聘等招聘平台提供职位搜索和招聘沟通服务。
 - README 展示结构参考了 [CoCo Downloader](https://github.com/markcxx/coco-downloader) 等开源项目的写法。
 
 ## 免责声明
@@ -248,7 +257,7 @@ skills/
 3. 本项目不会绕过验证码、登录、风控、安全确认或平台限制。
 4. 本项目不保证岗位匹配准确性、消息判断准确性、投递结果或面试机会。
 5. 使用者应自行审核自动化 prompt、筛选规则、消息处理结果和发送的简历内容。
-6. 本项目与 BOSS 直聘、猎聘、OpenAI 等第三方平台或公司没有官方从属、授权或背书关系。
+6. 本项目与 BOSS 直聘、猎聘、智联招聘、OpenAI 等第三方平台或公司没有官方从属、授权或背书关系。
 7. 如发现项目内容影响了你的权益，请通过 GitHub Issues 联系处理。
 
 ## 许可证

@@ -31,7 +31,7 @@ python -m unittest discover -s tests -v
 python skills/jobflow/scripts/init_jobflow.py --workspace /tmp/jobflow-test
 python skills/jobflow/scripts/validate_ledger.py --workspace /tmp/jobflow-test
 python skills/jobflow/scripts/summarize_day.py --workspace /tmp/jobflow-test --date 2026-01-01
-python skills/jobflow/scripts/check_targets.py --workspace /tmp/jobflow-test --date 2026-01-01 --boss 1 --liepin 1
+python skills/jobflow/scripts/check_targets.py --workspace /tmp/jobflow-test --date 2026-01-01 --boss 1 --liepin 1 --zhaopin 1
 python skills/jobflow/scripts/build_automation_prompt.py --workspace /tmp/jobflow-test
 ```
 

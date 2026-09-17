@@ -34,7 +34,10 @@ class JobFlowCliTests(unittest.TestCase):
             self.assertEqual(ledger.read_text(encoding="utf-8"), "")
             self.assertTrue(example.exists())
             self.assertTrue(profile.exists())
-            self.assertIn('display_name: "Your Name"', profile.read_text(encoding="utf-8"))
+            profile_text = profile.read_text(encoding="utf-8")
+            self.assertIn('display_name: "Your Name"', profile_text)
+            self.assertIn("  zhaopin:", profile_text)
+            self.assertIn("    per_slot_target: 5", profile_text)
 
     def test_force_requires_backup_for_existing_ledger(self) -> None:
         with tempfile.TemporaryDirectory() as workspace:
@@ -141,6 +144,41 @@ class JobFlowCliTests(unittest.TestCase):
             self.assertIn('"ok": true', result.stdout)
             self.assertIn('"BOSS": 1', result.stdout)
 
+    def test_check_targets_includes_zhaopin_when_requested(self) -> None:
+        with tempfile.TemporaryDirectory() as workspace:
+            ledger = Path(workspace) / "ledger.jsonl"
+            ledger.write_text(
+                json.dumps(
+                    {
+                        "platform": "智联招聘",
+                        "status": "已发简历",
+                        "status_stage": "initial_application",
+                        "last_action_at": "2026-08-09",
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            result = run_script(
+                "check_targets.py",
+                "--ledger",
+                str(ledger),
+                "--date",
+                "2026-08-09",
+                "--boss",
+                "0",
+                "--liepin",
+                "0",
+                "--zhaopin",
+                "1",
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('"ok": true', result.stdout)
+            self.assertIn('"Zhaopin": 1', result.stdout)
+
     def test_daily_report_normalizes_platform_and_status_aliases(self) -> None:
         with tempfile.TemporaryDirectory() as workspace:
             ledger = Path(workspace) / "ledger.jsonl"
@@ -171,6 +209,36 @@ class JobFlowCliTests(unittest.TestCase):
             self.assertIn("- BOSS contacted: 1", result.stdout)
             self.assertIn("- Resumes sent: 1", result.stdout)
             self.assertIn("## Automation Health", result.stdout)
+
+    def test_daily_report_includes_zhaopin_applications(self) -> None:
+        with tempfile.TemporaryDirectory() as workspace:
+            ledger = Path(workspace) / "ledger.jsonl"
+            ledger.write_text(
+                json.dumps(
+                    {
+                        "platform": "智联",
+                        "status": "已发简历",
+                        "status_stage": "initial_application",
+                        "last_action_at": "2026-08-09",
+                        "job_title": "Frontend Engineer",
+                        "company": "Example Technology Co",
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            result = run_script(
+                "summarize_day.py",
+                "--ledger",
+                str(ledger),
+                "--date",
+                "2026-08-09",
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("- Zhaopin contacted/applications: 1", result.stdout)
 
     def test_upsert_updates_by_job_id_without_duplicate_rows(self) -> None:
         with tempfile.TemporaryDirectory() as workspace:

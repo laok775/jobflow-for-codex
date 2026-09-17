@@ -9,12 +9,15 @@ from pathlib import Path
 from typing import Any
 
 
-CANONICAL_PLATFORMS = {"BOSS", "Liepin"}
+CANONICAL_PLATFORMS = {"BOSS", "Liepin", "Zhaopin"}
 PLATFORM_ALIASES = {
     "boss": "BOSS",
     "boss直聘": "BOSS",
     "liepin": "Liepin",
     "猎聘": "Liepin",
+    "zhaopin": "Zhaopin",
+    "智联": "Zhaopin",
+    "智联招聘": "Zhaopin",
 }
 
 CANONICAL_STATUSES = {

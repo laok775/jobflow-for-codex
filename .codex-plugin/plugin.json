@@ -1,7 +1,7 @@
 {
   "name": "jobflow-for-codex",
-  "version": "0.2.0",
-  "description": "A local job-search workflow plugin for Codex with screening rules, ledgers, reports, and automation prompts.",
+  "version": "0.3.0",
+  "description": "A local job-search workflow plugin for Codex with BOSS Direct, Liepin, and Zhaopin support.",
   "author": {
     "name": "JobFlow contributors"
   },

@@ -23,6 +23,9 @@ platforms:
   liepin:
     enabled: true
     per_slot_target: 5
+  zhaopin:
+    enabled: true
+    per_slot_target: 5
 
 automation:
   execution_hours_local: []

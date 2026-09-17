@@ -4,7 +4,7 @@
 
 A local Codex workflow for job screening, recruiter messages, application ledgers, and daily reports.
 
-Current version: `0.2.0`. v0.2 adds ledger migration, platform/status alias normalization, stable job IDs, atomic updates, strict validation, and empty-ledger initialization.
+Current version: `0.3.0`. v0.3 adds Zhaopin workflows, aliases, target checks, reports, and example configuration.
 
 [简体中文](README.md) | [English](README.en.md)
 
@@ -19,7 +19,7 @@ Current version: `0.2.0`. v0.2 adds ledger migration, platform/status alias norm
 
 JobFlow for Codex is a local job-search workflow for Codex. It organizes job discovery, screening, recruiter contact, message review, resume sending, progress tracking, and daily reports into reusable templates, scripts, and Codex skill instructions.
 
-It is designed for users who want Codex to assist with repetitive job-search workflows on platforms such as BOSS Direct and Liepin. It is not a mass-application bot and does not bypass CAPTCHA, login, platform risk controls, or safety checks.
+It is designed for users who want Codex to assist with repetitive job-search workflows on platforms such as BOSS Direct, Liepin, and Zhaopin. It is not a mass-application bot and does not bypass CAPTCHA, login, platform risk controls, or safety checks.
 
 ## What You Can Do With It
 
@@ -99,7 +99,7 @@ python skills/jobflow/scripts/summarize_day.py --workspace /path/to/your/workspa
 Check daily targets:
 
 ```bash
-python skills/jobflow/scripts/check_targets.py --workspace /path/to/your/workspace --date 2026-01-01 --boss 5 --liepin 5
+python skills/jobflow/scripts/check_targets.py --workspace /path/to/your/workspace --date 2026-01-01 --boss 5 --liepin 5 --zhaopin 5
 ```
 
 Build an automation prompt:
@@ -192,6 +192,7 @@ Main parts:
 
 - BOSS Direct
 - Liepin
+- Zhaopin
 
 More platforms can be added later through new references and workflow rules.
 
@@ -208,7 +209,7 @@ More platforms can be added later through new references and workflow rules.
 
 - Thanks to OpenAI Codex for enabling local agent workflows.
 - Thanks to the [Linux.do](https://linux.do/) community for discussion, feedback, and support.
-- Thanks to job platforms such as BOSS Direct and Liepin for providing job-search and recruiter communication services.
+- Thanks to job platforms such as BOSS Direct, Liepin, and Zhaopin for providing job-search and recruiter communication services.
 - The README presentation style is inspired by open-source projects such as [CoCo Downloader](https://github.com/markcxx/coco-downloader).
 
 ## Disclaimer
@@ -218,7 +219,7 @@ More platforms can be added later through new references and workflow rules.
 3. This project does not bypass CAPTCHA, login, risk controls, safety confirmations, or platform restrictions.
 4. This project does not guarantee screening accuracy, message classification accuracy, application outcomes, or interview opportunities.
 5. Users should review automation prompts, screening rules, message handling results, and resume content before relying on them.
-6. This project is not officially affiliated with, authorized by, or endorsed by BOSS Direct, Liepin, OpenAI, or other third-party platforms or companies.
+6. This project is not officially affiliated with, authorized by, or endorsed by BOSS Direct, Liepin, Zhaopin, OpenAI, or other third-party platforms or companies.
 7. If any project content affects your rights, please contact the maintainers through GitHub Issues.
 
 ## License
