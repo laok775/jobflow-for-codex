@@ -1,22 +1,22 @@
 {
   "name": "jobflow-for-codex",
-  "version": "0.2.0",
-  "description": "A local job-search workflow plugin for Codex with screening rules, ledgers, reports, and automation prompts.",
+  "version": "0.3.0",
+  "description": "A local job-search workflow plugin for Codex with BOSS Direct, Liepin, and Zhaopin support.",
   "author": {
     "name": "JobFlow contributors"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "JobFlow for Codex",
-    "shortDescription": "Run a browser-assisted job-search workflow with local records and reports.",
-    "longDescription": "JobFlow for Codex packages a reusable job-search assistant workflow. It helps initialize private job-search data, normalize and migrate local JSONL ledgers, apply screening rules, maintain records with atomic updates, generate daily reports, and build reviewed automation prompts while keeping user judgment and platform safety checks in the loop.",
+    "shortDescription": "Screen jobs, track applications and review your job-search funnel locally.",
+    "longDescription": "Use Codex to screen jobs on BOSS Direct, Liepin and optionally Zhaopin. Keep a private application ledger, track follow-ups and conversion rates, and review custom scheduling prompts. Initial applications and chat attachments have separate authorization rules.",
     "developerName": "JobFlow contributors",
     "category": "Productivity",
     "capabilities": [
       "Local workflow templates",
       "Job-search ledger migration and validation",
       "Atomic local ledger updates",
-      "Daily job-search reporting"
+      "Daily reports and application funnel"
     ],
     "defaultPrompt": "Help me initialize and run JobFlow for my job search."
   }

@@ -4,6 +4,8 @@
 
 - BOSS contacted: {{boss_contacted}}
 - Liepin contacted: {{liepin_contacted}}
+- Zhaopin contacted/applications: {{zhaopin_contacted}}
+- Total contacted: {{total_contacted}}
 - Status updates: {{status_updates}}
 - Resumes sent: {{resumes_sent}}
 - Needs user action: {{needs_user_action}}

@@ -23,6 +23,8 @@ class JobFlowCommonTests(unittest.TestCase):
     def test_normalizes_platform_and_status_aliases(self) -> None:
         self.assertEqual(normalize_platform("BOSS直聘"), "BOSS")
         self.assertEqual(normalize_platform("猎聘"), "Liepin")
+        self.assertEqual(normalize_platform("智联招聘"), "Zhaopin")
+        self.assertEqual(normalize_platform("智联"), "Zhaopin")
         self.assertEqual(normalize_status("已发简历"), "resume_sent")
         self.assertEqual(normalize_status("需用户处理"), "needs_user_action")
 
@@ -63,6 +65,22 @@ class JobFlowCommonTests(unittest.TestCase):
         self.assertEqual(len(contacted), 2)
         self.assertEqual(platform_counts(contacted), {"BOSS": 1, "Liepin": 1})
 
+    def test_zhaopin_aliases_share_a_stable_job_id(self) -> None:
+        base = {
+            "job_title": "Frontend Engineer",
+            "company": "Example Technology Co",
+            "job_url": "https://example.com/zhaopin/job/1",
+            "location": "Xi'an",
+            "status": "resume_sent",
+        }
+
+        chinese = normalize_row({**base, "platform": "智联招聘"})
+        canonical = normalize_row({**base, "platform": "Zhaopin"})
+
+        self.assertEqual(chinese["platform"], "Zhaopin")
+        self.assertEqual(chinese["legacy_platform"], "智联招聘")
+        self.assertEqual(chinese["job_id"], canonical["job_id"])
+
     def test_due_rows_ignore_terminal_records(self) -> None:
         rows = [
             {
@@ -100,6 +118,12 @@ class JobFlowCommonTests(unittest.TestCase):
         self.assertTrue(result["warnings"])
         self.assertIn("duplicate_job_id", {item["error"] for item in result["warnings"]})
         self.assertIn("unknown_status", {item["error"] for item in result["warnings"]})
+
+    def test_validate_accepts_zhaopin_as_a_known_platform(self) -> None:
+        result = validate_rows([{"platform": "智联招聘", "status": "已发简历"}])
+
+        self.assertEqual(result["errors"], [])
+        self.assertNotIn("unknown_platform", {item["error"] for item in result["warnings"]})
 
 
 if __name__ == "__main__":

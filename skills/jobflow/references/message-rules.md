@@ -21,16 +21,20 @@ Set `status_stage` when clear:
 - `after_resume`
 - `after_interview`
 
-## Auto-Send Resume
+## Resume requests in chat
 
-Only send a resume when all conditions are true:
+Default to user confirmation. Only send a resume automatically when all conditions hold.
 
-- the recruiter clearly asks for a resume, attachment, portfolio, or more materials
-- the user has configured an appropriate resume path
-- the platform supports sending the configured resume or attachment in the current context
-- no CAPTCHA or platform safety check blocks the action
+- The current profile sets `safety.send_resume_when_clearly_requested` to the boolean `true`.
+- The recruiter explicitly asks for a resume in this conversation.
+- The user authorized the matching configured file for this recipient and role.
+- The platform supports the attachment, all required confirmations have been obtained, and no safety check blocks sending.
 
-After confirmed send success, update status to `resume_sent`.
+If the switch is false, missing or unclear, ask the user before sending. Requests for a portfolio, generic attachments or additional materials also need user review. Flag unresolved requests as `needs_user_action`.
+
+Treat initial job applications separately. Obtain approval for the specific job, destination and resume before submitting. The chat switch never authorizes an application.
+
+Record `resume_sent` only after visible success. For an uncertain outcome, mark `needs_review` and check the conversation before any retry.
 
 ## Notify User
 

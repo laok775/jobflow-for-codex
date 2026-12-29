@@ -17,6 +17,9 @@ def main() -> int:
 
     source = Path(args.ledger).expanduser().resolve()
     output = Path(args.output).expanduser().resolve()
+    if source == output or (source.exists() and output.exists() and source.samefile(output)):
+        print("Migration requires a separate output file.", file=sys.stderr)
+        return 2
     if output.exists() and not args.overwrite:
         print(f"Output already exists: {output}; use --overwrite to replace it.", file=sys.stderr)
         return 2

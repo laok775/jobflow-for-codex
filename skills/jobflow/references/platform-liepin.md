@@ -15,7 +15,7 @@ If login is missing, stop Liepin actions and ask the user to log in. Do not coun
 
 1. Prefer opening the job detail page.
 2. Read title, company, recruiter, location, salary, and job description.
-3. Apply screening rules before contacting.
+3. Apply screening rules and verify user authorization before contacting. If the action also submits a resume, obtain separate approval for that application. Follow [the shared resume rules](message-rules.md) for chat attachments.
 4. Click the main chat control, usually displayed as `聊一聊`.
 5. Confirm success state.
 6. Append to ledger only after success.
@@ -24,10 +24,10 @@ If login is missing, stop Liepin actions and ask the user to log in. Do not coun
 
 Accept either of these as success:
 
-- continue-chat state, usually displayed as `继续聊`
-- sent greeting text visible in the page or message panel
+- a change from the initial contact control to the continue-chat state, usually displayed as `继续聊`
+- a newly sent greeting visible in the page or message panel
 
-Do not count a role when only the job detail page opened or the chat button was visible.
+An existing conversation is not a new contact. Check the ledger and skip the greeting if a chat already exists. Opening the page or seeing a chat button does not confirm a send.
 
 ## Interaction Notes
 

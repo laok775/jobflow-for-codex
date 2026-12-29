@@ -4,17 +4,21 @@ import argparse
 import hashlib
 import json
 from collections import Counter
-from datetime import date, datetime, timedelta
+from collections.abc import Iterator
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
 
-CANONICAL_PLATFORMS = {"BOSS", "Liepin"}
+CANONICAL_PLATFORMS = {"BOSS", "Liepin", "Zhaopin"}
 PLATFORM_ALIASES = {
     "boss": "BOSS",
     "boss直聘": "BOSS",
     "liepin": "Liepin",
     "猎聘": "Liepin",
+    "zhaopin": "Zhaopin",
+    "智联": "Zhaopin",
+    "智联招聘": "Zhaopin",
 }
 
 CANONICAL_STATUSES = {
@@ -63,19 +67,7 @@ STATUS_ALIASES = {
     "needs_review": "needs_review",
 }
 
-CONTACTED_STATUSES = {
-    "contacted",
-    "resume_sent",
-    "recruiter_replied",
-    "interview_scheduled",
-    "interviewed",
-    "not_suitable",
-    "rejected",
-    "withdrawn",
-    "offer",
-    "no_response",
-    "needs_user_action",
-}
+MILESTONES = {"contacted", "resume_sent", "recruiter_replied", "interviewed", "offer"}
 
 TERMINAL_STATUSES = {"not_suitable", "rejected", "withdrawn", "offer", "no_response"}
 
@@ -125,6 +117,70 @@ def stable_job_id(row: dict[str, Any]) -> str:
     return f"job-{digest}"
 
 
+def record_id(row: dict[str, Any]) -> str:
+    """Leave unidentified legacy rows separate until the user supplies enough data."""
+    job_id = str(row.get("job_id") or "").strip()
+    if job_id:
+        return job_id
+    if str(row.get("job_url") or "").strip() or all(str(row.get(k) or "").strip() for k in ("company", "job_title")):
+        return stable_job_id(row)
+    return ""
+
+
+def identity_keys(row: dict[str, Any]) -> list[tuple[str, ...]]:
+    """A URL can link records created before a platform alias was recognized."""
+    job_id = record_id(row)
+    keys = [("id", job_id)] if job_id else []
+    url = str(row.get("job_url") or "").strip()
+    if url:
+        keys.append(("url", normalize_platform(row.get("platform")), url))
+    return keys
+
+
+def iter_job_groups(rows: list[dict[str, Any]]) -> Iterator[list[dict[str, Any]]]:
+    """Group linked IDs and URLs, including transitive links, in ledger order."""
+    by_key: dict[tuple[str, ...], list[int]] = {}
+    keys = [identity_keys(row) for row in rows]
+    for i, identifiers in enumerate(keys):
+        for key in identifiers:
+            by_key.setdefault(key, []).append(i)
+    visited = set()
+    for i in range(len(rows)):
+        if i in visited:
+            continue
+        pending = [i]
+        group = []
+        while pending:
+            index = pending.pop()
+            if index in visited:
+                continue
+            visited.add(index)
+            group.append(index)
+            for key in keys[index]:
+                pending.extend(by_key.pop(key, []))
+        yield [rows[index] for index in sorted(group)]
+
+
+def milestone_flags(row: dict[str, Any]) -> set[str]:
+    """Retain completed stages even if a job was later closed or withdrawn."""
+    history = row.get("jobflow_milestones", [])
+    if not isinstance(history, list):
+        history = []
+    flags = {s for s in history if isinstance(s, str) and s in MILESTONES}
+    status = normalize_status(row.get("status"))
+    if status in MILESTONES:
+        flags.add(status)
+    if row.get("resume_sent_at"):
+        flags.add("resume_sent")
+    if "offer" in flags:
+        flags.add("interviewed")
+    if "interviewed" in flags or status == "interview_scheduled":
+        flags.add("recruiter_replied")
+    if flags or row.get("contacted_at"):
+        flags.add("contacted")
+    return flags
+
+
 def normalize_row(row: dict[str, Any]) -> dict[str, Any]:
     """Normalize one record without dropping fields owned by a user's workflow."""
     normalized = dict(row)
@@ -139,19 +195,35 @@ def normalize_row(row: dict[str, Any]) -> dict[str, Any]:
         normalized.setdefault("legacy_status", raw_status)
     normalized["platform"] = platform
     normalized["status"] = status
-    normalized.setdefault("job_id", stable_job_id(normalized))
+    if job_id := record_id(normalized):
+        normalized["job_id"] = job_id
     normalized["schema_version"] = 2
 
-    if not normalized.get("contacted_at") and status in CONTACTED_STATUSES:
-        normalized["contacted_at"] = normalized.get("last_action_at") or normalized.get("last_reviewed_at") or ""
+    # A review date or later interview cannot tell us when initial contact happened.
+    history = row.get("jobflow_milestones")
+    recorded = isinstance(history, list) and status in history
+    action = None if recorded else row.get("last_action_at")
+    if status == "resume_sent" and action and not row.get("resume_sent_at"):
+        normalized["resume_sent_at"] = action
+    if not row.get("contacted_at"):
+        first = normalized.get("resume_sent_at") or (action if status == "contacted" else None)
+        if first:
+            normalized["contacted_at"] = first
     return normalized
 
 
-def _contacted_day(row: dict[str, Any]) -> str:
-    normalized = normalize_row(row)
-    return iso_day(normalized.get("contacted_at")) or (
-        iso_day(normalized.get("last_action_at")) if normalized["status"] in CONTACTED_STATUSES else ""
-    )
+def job_snapshots(rows: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
+    """Combine duplicate rows for reports only. Never rewrite the source ledger."""
+    for group in iter_job_groups(rows):
+        normalized = [normalize_row(row) for row in group]
+        latest = max(reversed(normalized), key=lambda r: max(
+            str(r.get("last_action_at") or ""), str(r.get("last_reviewed_at") or "")
+        )).copy()
+        for field in ("contacted_at", "resume_sent_at"):
+            dates = [str(r[field]) for r in normalized if r.get(field)]
+            if dates:
+                latest[field] = min(dates)
+        yield latest
 
 
 def validate_rows(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
@@ -174,7 +246,11 @@ def validate_rows(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]
         if platform and platform not in CANONICAL_PLATFORMS:
             warnings.append({"line": index, "error": "unknown_platform", "platform": platform})
 
-        for field in ("last_action_at", "last_reviewed_at", "next_follow_up_at", "contacted_at"):
+        history = row.get("jobflow_milestones", [])
+        if not isinstance(history, list) or any(not isinstance(s, str) or s not in MILESTONES for s in history):
+            errors.append({"line": index, "error": "invalid_milestones", "field": "jobflow_milestones"})
+
+        for field in ("last_action_at", "last_reviewed_at", "next_follow_up_at", "contacted_at", "resume_sent_at"):
             value = str(normalized.get(field) or "").strip()
             if value:
                 try:
@@ -225,7 +301,10 @@ def read_jsonl(path: str | Path) -> tuple[list[dict[str, Any]], list[dict[str, A
     if not ledger.exists():
         return rows, [{"line": 0, "error": f"file not found: {ledger}"}]
 
-    text = ledger.read_text(encoding="utf-8-sig")
+    try:
+        text = ledger.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError) as exc:
+        return [], [{"line": 0, "error": str(exc)}]
     for index, line in enumerate(text.splitlines(), start=1):
         if not line.strip():
             continue
@@ -260,11 +339,12 @@ def today_rows(rows: list[dict[str, Any]], day: str) -> list[dict[str, Any]]:
         for row in rows
         if iso_day(row.get("last_action_at")) == day
         or iso_day(row.get("last_reviewed_at")) == day
+        or iso_day(row.get("resume_sent_at")) == day
     ]
 
 
 def contacted_rows(rows: list[dict[str, Any]], day: str) -> list[dict[str, Any]]:
-    return [row for row in rows if _contacted_day(row) == day]
+    return [row for row in job_snapshots(rows) if iso_day(row.get("contacted_at")) == day]
 
 
 def due_rows(rows: list[dict[str, Any]], day: str) -> list[dict[str, Any]]:

@@ -1,45 +1,47 @@
-# GitHub Release Checklist
+# JobFlow release checklist
 
-Use this checklist before pushing JobFlow for Codex to a public repository.
+Run these checks from the repository root. Use only fictional application records. No recruiting site or real resume is needed.
 
 ## Privacy
 
-- [ ] `git status --short` contains no resume files.
-- [ ] `git status --short` contains no real `applications.jsonl`.
-- [ ] `git status --short` contains no real `user_profile.yaml`.
-- [ ] No account names, phone numbers, WeChat IDs, emails, cookies, sessions, tokens, or credentials are present.
-- [ ] No local absolute paths to private files are present.
-- [ ] No real recruiter messages or application records are present.
-- [ ] `git ls-files` contains no private workspace path or generated runtime file.
-
-## Suggested Scans
-
-Run from the repository root:
-
 ```bash
-rg -n "password|token|secret|cookie|session|credential|authorization|bearer|api[_-]?key|resume|简历|C:/Users|C:\\\\Users|/Users/|applications\\.jsonl|user_profile\\.yaml" .
+git status --short
+git ls-files
+git diff --check
+git diff --cached --check
+git grep -n -i -I -E 'password|token|secret|cookie|session|credential|authorization|bearer|api[_-]?key|resume|简历|[A-Za-z]:[/\\]Users|/Users/|/home/|applications\.jsonl|user_profile\.yaml'
 ```
 
-Review every match manually. Some matches are expected in documentation and templates, but no private values should appear.
+- [ ] Review matches and untracked files. Documentation, tests, and fictional templates may contain these terms.
+- [ ] Exclude resumes, personal profiles, real ledgers, company and recruiter details, messages, contact information, and private paths.
+- [ ] Exclude account details, cookies, sessions, credentials, generated prompts, reports, and backups.
+- [ ] Inspect the files staged for publication and any separately packaged assets.
 
-## Validation
+## Local validation
+
+Run the test suite with Python 3.10, 3.11, and 3.12. Use a fresh sibling directory for the smoke test. If `../jobflow-release-check` already exists, substitute an unused directory throughout.
 
 ```bash
-python /path/to/validate_plugin.py .
+python -m json.tool .codex-plugin/plugin.json
 python -m compileall -q skills/jobflow/scripts tests
 python -m unittest discover -s tests -v
-python skills/jobflow/scripts/init_jobflow.py --workspace /tmp/jobflow-test
-python skills/jobflow/scripts/validate_ledger.py --workspace /tmp/jobflow-test
-python skills/jobflow/scripts/summarize_day.py --workspace /tmp/jobflow-test --date 2026-01-01
-python skills/jobflow/scripts/check_targets.py --workspace /tmp/jobflow-test --date 2026-01-01 --boss 1 --liepin 1
-python skills/jobflow/scripts/build_automation_prompt.py --workspace /tmp/jobflow-test
+python skills/jobflow/scripts/init_jobflow.py --workspace ../jobflow-release-check
+python skills/jobflow/scripts/validate_ledger.py --workspace ../jobflow-release-check --strict
+python skills/jobflow/scripts/summarize_day.py --workspace ../jobflow-release-check --date 2026-01-01
+python skills/jobflow/scripts/funnel.py --workspace ../jobflow-release-check
+python skills/jobflow/scripts/check_targets.py --ledger ../jobflow-release-check/data/job_search/applications.example.jsonl --date 2026-01-01 --boss 1 --liepin 0 --zhaopin 1
+python skills/jobflow/scripts/funnel.py --ledger ../jobflow-release-check/data/job_search/applications.example.jsonl --json
+python skills/jobflow/scripts/build_automation_prompt.py --workspace ../jobflow-release-check
 ```
 
-On PowerShell, use `python -m compileall -q skills/jobflow/scripts tests`; do not rely on native-command wildcard expansion.
+- [ ] A new workspace has a valid empty ledger. The daily report and funnel show zero contacts.
+- [ ] The example ledger meets the specified targets with one BOSS contact, one Zhaopin application, and no confirmed Liepin contact. The funnel shows two unique contacts.
+- [ ] The default profile disables Zhaopin, sets its target to zero, and disables automatic resume attachments.
+- [ ] The generated prompt distinguishes chat attachments from applications, respects stricter user limits, and requires visible confirmation of success.
+- [ ] Check upgrade behavior with a fictional v0.2 workspace. Reinitialization preserves files. The new prompt includes local edits and warns about the old default resume instruction when present.
 
-## Distribution Notes
+## Publication
 
-- Keep the plugin repository generic.
-- Keep private runtime data outside the repository.
-- Tell users to review automation prompts before enabling recurring tasks.
-- Tell users this workflow does not bypass platform safety checks.
+- [ ] Match the plugin version, both READMEs, release notes, and tag. Review the final diff and test results for the commit being released.
+- [ ] Explain the opt-in settings and remind existing users to regenerate, review, and replace their scheduled prompts. State any limits on inferring historical milestones.
+- [ ] Verify the public tag points to the tested commit and the release page links to the correct source archive.

@@ -23,6 +23,10 @@ platforms:
   liepin:
     enabled: true
     per_slot_target: 5
+  # Opt in and set a target to include Zhaopin. Approve each application separately.
+  zhaopin:
+    enabled: false
+    per_slot_target: 0
 
 automation:
   execution_hours_local: []
@@ -30,6 +34,7 @@ automation:
   daily_report: true
 
 safety:
+  # Chat only. Leave false to review each resume request. Never authorizes initial applications.
   send_resume_when_clearly_requested: false
   auto_reply_complex_messages: false
   require_visible_success_before_ledger_write: true
